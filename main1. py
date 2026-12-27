@@ -1,0 +1,170 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.gridlayout import GridLayout
+from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.screenmanager import ScreenManager, Screen
+from kivy.graphics import Color, RoundedRectangle
+from kivy.core.window import Window
+import arabic_reshaper
+from bidi.algorithm import get_display
+
+Window.clearcolor = (0.93, 0.94, 0.96, 1)
+
+def ar(t):
+    a = arabic_reshaper.reshape(str(t))
+    b = get_display(a)
+    return b
+
+def make_label(txt, size=14, bold=False, col=(0, 0, 0, 1)):
+    lb = Label()
+    lb.text = ar(txt)
+    lb.font_size = size
+    lb.bold = bold
+    lb.color = col
+    return lb
+
+def make_btn(txt, bg=(0.0, 0.42, 0.45, 1), col=(1, 1, 1, 1), fs=14, h=50):
+    bt = Button()
+    bt.text = ar(txt)
+    bt.font_size = fs
+    bt.size_hint_y = None
+    bt.height = h
+    bt.background_normal = ''
+    bt.background_color = bg
+    bt.color = col
+    return bt
+  def make_card(txt, val, sub):
+    c = BoxLayout()
+    c.orientation = 'vertical'
+    c.padding = 12
+    c.spacing = 4
+    with c.canvas.before:
+        Color(1, 1, 1, 1)
+        RoundedRectangle(pos=c.pos, size=c.size, radius=[16])
+    c.add_widget(make_label(txt, 12, False, (0.3, 0.3, 0.3, 1)))
+    c.add_widget(make_label(val, 20, True))
+    c.add_widget(make_label(sub, 11, False, (0.1, 0.6, 0.3, 1)))
+    return c
+
+def make_item(title, sub, right):
+    b = BoxLayout()
+    b.spacing = 8
+    b.padding = 10
+    b.size_hint_y = None
+    b.height = 70
+    with b.canvas.before:
+        Color(1, 1, 1, 1)
+        RoundedRectangle(pos=b.pos, size=b.size, radius=[14])
+    b.add_widget(make_label(title, 16, True))
+    b.add_widget(make_label(sub, 12, False, (0.4, 0.4, 0.4, 1)))
+    b.add_widget(make_label(right, 13, True, (0.0, 0.42, 0.45, 1)))
+    return b
+
+def make_header(title, sub):
+    h = BoxLayout()
+    h.orientation = 'vertical'
+    h.size_hint_y = None
+    h.height = 90
+    h.padding = 12
+    h.spacing = 2
+    with h.canvas.before:
+        Color(0.0, 0.42, 0.45, 1)
+        RoundedRectangle(pos=h.pos, size=h.size, radius=[16])
+    h.add_widget(make_label(title, 20, True, (1, 1, 1, 1)))
+    h.add_widget(make_label(sub, 12, False, (0.9, 0.9, 0.9, 1)))
+    return h
+
+def make_nav(sm, active):
+    nav = BoxLayout()
+    nav.orientation = 'vertical'
+    nav.size_hint_y = None
+    nav.height = 110
+    nav.spacing = 4
+    r1 = BoxLayout()
+    r1.spacing = 4
+    r1.size_hint_y = None
+    r1.height = 50
+    r2 = BoxLayout()
+    r2.spacing = 4
+    r2.size_hint_y = None
+    r2.height = 50
+    tabs1 = [('home', 'الرئيسية'), ('trainees', 'المتدربون'), ('courses', 'الدورات'), ('attendance', 'الحضور')]
+    tabs2 = [('fees', 'الرسوم'), ('reports', 'التقارير'), ('curricula', 'المناهج')]
+    for key, txt in tabs1:
+        if key == active:
+            bg = (0.0, 0.42, 0.45, 1)
+            co = (1, 1, 1, 1)
+        else:
+            bg = (1, 1, 1, 1)
+            co = (0, 0, 0, 1)
+        b = make_btn(txt, bg, co, 12, 50)
+        b.bind(on_release=lambda x, k=key: setattr(sm, 'current', k))
+        r1.add_widget(b)
+    for key, txt in tabs2:
+        if key == active:
+            bg = (0.0, 0.42, 0.45, 1)
+            co = (1, 1, 1, 1)
+        else:
+            bg = (1, 1, 1, 1)
+            co = (0, 0, 0, 1)
+        b = make_btn(txt, bg, co, 12, 50)
+        b.bind(on_release=lambda x, k=
+                                  class HomeScreen(Screen):
+    def __init__(self, sm):
+        super().__init__()
+        self.name = 'home'
+        root = BoxLayout()
+        root.orientation = 'vertical'
+        root.padding = 10
+        root.spacing = 10
+        hd = BoxLayout()
+        hd.orientation = 'vertical'
+        hd.size_hint_y = None
+        hd.height = 140
+        hd.padding = 16
+        hd.spacing = 4
+        with hd.canvas.before:
+            Color(0.0, 0.42, 0.45, 1)
+            RoundedRectangle(pos=hd.pos, size=hd.size, radius=[20])
+        hd.add_widget(make_label('مرحبا بك في', 14, False, (1, 1, 1, 1)))
+        hd.add_widget(make_label('مركز النخبة للتدريب العسكري', 21, True, (1, 1, 1, 1)))
+        hd.add_widget(make_label('27 ديسمبر 2026', 12, False, (0.9, 0.9, 0.9, 1)))
+        st = BoxLayout()
+        st.spacing = 10
+        st.size_hint_y = None
+        st.height = 40
+        st.add_widget(make_label('اجمالي المحصل 560,000 ر.ي', 15, True, (1, 1, 1, 1)))
+        st.add_widget(make_label('نسبة الحضور 86%', 15, True, (1, 0.8, 0.2, 1)))
+        hd.add_widget(st)
+        root.add_widget(hd)
+        btns = GridLayout()
+        btns.cols = 4
+        btns.spacing = 8
+        btns.size_hint_y = None
+        btns.height = 85
+        data = [('المتدربون', 'trainees'), ('الحضور', 'attendance'), ('دفعة جديدة', 'fees'), ('الدورات', 'courses')]
+        for txt, tgt in data:
+            bx = BoxLayout()
+            bx.orientation = 'vertical'
+            bb = Button()
+            bb.text = '•'
+            bb.font_size = 24
+            bb.background_normal = ''
+            bb.background_color = (1, 1, 1, 1)
+            bb.size_hint_y = None
+            bb.height = 50
+            bb.bind(on_release=lambda x, t=tgt: setattr(sm, 'current', t))
+            bx.add_widget(bb)
+            bx.add_widget(make_label(txt, 13))
+            btns.add_widget(bx)
+        root.add_widget(btns)
+        grid = GridLayout()
+        grid.cols = 2
+        grid.spacing = 10
+        grid.size_hint_y = None
+        grid.height = 240
+        grid.add_widget(make_card('اجمالي المتدربين', '10', '9 نشط'))
+        grid.add_widget(make_card('الدورات النشطة', '4', '4 مدرب'))
+        grid.add
